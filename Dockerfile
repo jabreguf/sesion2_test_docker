@@ -3,7 +3,7 @@ workdir /app
 
 copy *.sln ./
 copy MyMinimalApi/*.csproj ./MyMinimalApi/
-copy MyMinimalApi.Test/*.csproj ./MyMinimalApi.Tests/
+copy MyMinimalApi.Tests/*.csproj ./MyMinimalApi.Tests/
 run dotnet restore
 
 copy . ./
