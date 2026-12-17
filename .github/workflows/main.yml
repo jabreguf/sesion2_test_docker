@@ -6,8 +6,8 @@ jobs:
     name: build generate docker image
     runs-on: ubuntu-latest
     steps:
-      name: checkout
+    - name: checkout
       uses: actions/checkout@v3
 
-      name: build dockerfile
+    - name: build dockerfile
       run: docker build -t mi-app:1.0.0 .
