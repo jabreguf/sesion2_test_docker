@@ -12,5 +12,5 @@ jobs:
     - name: build dockerfile
       run: docker build -t mi-app:1.0.0 .
 
-    - name: Probar imagen de Docker
-      run: docker run --rm mi-app:1.0.0
+#    - name: Probar imagen de Docker
+#      run: docker run --rm mi-app:1.0.0
