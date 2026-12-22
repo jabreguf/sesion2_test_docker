@@ -1,36 +1,42 @@
 name: Build image dotnet
+
 on: 
   workflow_dispatch: {}
+
 jobs:
   build:
     name: build generate docker image
     runs-on: ubuntu-latest
     steps:
-    - name: checkout
-      uses: actions/checkout@v5
+      - name: checkout
+        uses: actions/checkout@v5
 
-    - name: build dockerfile
-      run: docker build -t mi-app:1.0.0 .
+      - name: build dockerfile
+        run: docker build -t mi-app:1.0.0 .
   push:
     name: push Registry
+    needs: build
     runs-on: ubuntu-latest
     steps:
-    - name: checkout
-      uses: actions/checkout@v4
-    - name: authgcp
-      uses: google-github-actions/auth@v3
-      with:
-        credentials_json: ${{ secrets.GCP_CREDENTIALS }}
-    - name: Configure docker for GCP
-      run: gcloud auth configure-docker us-east1-docker.pkg.dev --quiet
-    - name: build, tag and publish
-      env:
-        IMAGE_TAG: 1.0.0
-        IMAGE_NAME: mi-app
-        PROJECT_ID: project-e210b8c2-6fac-442a-9fc
-        GCP_REGISTRY: us-east1-docker.pkg.dev
-        GCP_REPOSITORY: testtecylab
-    run: |
-        docker build -t $GCP_REGISTRY/$PROJECT_ID/$GCP_REPOSITORY/$IMAGE_NAME:$IMAGE_TAG .
-        docker push $GCP_REGISTRY/$PROJECT_ID/$GCP_REPOSITORY/$IMAGE_NAME:$IMAGE_TAG
-        docker images
+      - name: checkout
+        uses: actions/checkout@v5
+
+      - name: authgcp
+        uses: google-github-actions/auth@v3
+        with:
+          credentials_json: '${{ secrets.GCP_CREDENTIALS }}'
+
+      - name: Configure docker for GCP
+        run: gcloud auth configure-docker us-east1-docker.pkg.dev --quiet
+
+      - name: build, tag and publish
+        env:
+          IMAGE_TAG: 1.0.0
+          IMAGE_NAME: mi-app
+          PROJECT_ID: project-e210b8c2-6fac-442a-9fc
+          GCP_REGISTRY: us-east1-docker.pkg.dev
+          GCP_REPOSITORY: testtecylab
+        run: |
+          docker build -t $GCP_REGISTRY/$PROJECT_ID/$GCP_REPOSITORY/$IMAGE_NAME:$IMAGE_TAG .
+          docker push $GCP_REGISTRY/$PROJECT_ID/$GCP_REPOSITORY/$IMAGE_NAME:$IMAGE_TAG
+          docker images
