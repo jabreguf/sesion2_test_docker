@@ -1,6 +1,6 @@
 name: Build image dotnet
 
-on: 
+on:
   workflow_dispatch: {}
 
 jobs:
@@ -13,6 +13,7 @@ jobs:
 
       - name: build dockerfile
         run: docker build -t mi-app:1.0.0 .
+
   push:
     name: push Registry
     needs: build
