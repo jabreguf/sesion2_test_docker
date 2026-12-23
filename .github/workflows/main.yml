@@ -4,16 +4,7 @@ on:
   workflow_dispatch: {}
 
 jobs:
-  # build:
-  #   name: build generate docker image
-  #   runs-on: ubuntu-latest
-  #   steps:
-  #     - name: checkout
-  #       uses: actions/checkout@v5
-
-  #     - name: build dockerfile
-  #       run: docker build -t mi-app:1.0.0 .
-pushtoazure:
+  pushtoazure:
     name: push registry ACR
     runs-on: ubuntu-latest
     steps:
@@ -36,6 +27,17 @@ pushtoazure:
           docker build -t $ACR_REGISTRY/$ACR_REPOSITORY:$IMAGE_TAG .
           docker push $ACR_REGISTRY/$ACR_REPOSITORY:$IMAGE_TAG
           docker images
+
+
+  # build:
+  #   name: build generate docker image
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - name: checkout
+  #       uses: actions/checkout@v5
+  #     - name: build dockerfile
+  #       run: docker build -t mi-app:1.0.0 .
+
   # pushtogcp:
   #   name: push Registry
   #   needs: build
