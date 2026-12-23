@@ -13,52 +13,52 @@ jobs:
 
   #     - name: build dockerfile
   #       run: docker build -t mi-app:1.0.0 .
-  pushtoazure:
+pushtoazure:
     name: push registry ACR
     runs-on: ubuntu-latest
     steps:
       - name: checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
+
       - name: Configure ACR credentials
         uses: azure/docker-login@v2
         with:
           login-server: registrotestprimaryjaf.azurecr.io
           username: ${{ secrets.ACR_USERNAME }}
-          PASSWORD: ${{ secrets.ACR_PASSWORD }}
+          password: ${{ secrets.ACR_PASSWORD }}
 
       - name: build, tag and publish
         env:
           IMAGE_TAG: 1.0.0
           ACR_REPOSITORY: registrotestprimaryjaf
           ACR_REGISTRY: registrotestprimaryjaf.azurecr.io
-      run: |
+        run: |
           docker build -t $ACR_REGISTRY/$ACR_REPOSITORY:$IMAGE_TAG .
           docker push $ACR_REGISTRY/$ACR_REPOSITORY:$IMAGE_TAG
           docker images
-  pushtogcp:
-    name: push Registry
-    needs: build
-    runs-on: ubuntu-latest
-    steps:
-      - name: checkout
-        uses: actions/checkout@v5
+  # pushtogcp:
+  #   name: push Registry
+  #   needs: build
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - name: checkout
+  #       uses: actions/checkout@v5
+  #     - name: authgcp
+  #       uses: google-github-actions/auth@v3
+  #       with:
+  #         credentials_json: '${{ secrets.GCP_CREDENTIALS }}'
 
-      - name: authgcp
-        uses: google-github-actions/auth@v3
-        with:
-          credentials_json: '${{ secrets.GCP_CREDENTIALS }}'
+  #     - name: Configure docker for GCP
+  #       run: gcloud auth configure-docker us-east1-docker.pkg.dev --quiet
 
-      - name: Configure docker for GCP
-        run: gcloud auth configure-docker us-east1-docker.pkg.dev --quiet
-
-      - name: build, tag and publish
-        env:
-          IMAGE_TAG: 1.0.0
-          IMAGE_NAME: mi-app
-          PROJECT_ID: project-e210b8c2-6fac-442a-9fc
-          GCP_REGISTRY: us-east1-docker.pkg.dev
-          GCP_REPOSITORY: testtecylab
-        run: |
-          docker build -t $GCP_REGISTRY/$PROJECT_ID/$GCP_REPOSITORY/$IMAGE_NAME:$IMAGE_TAG .
-          docker push $GCP_REGISTRY/$PROJECT_ID/$GCP_REPOSITORY/$IMAGE_NAME:$IMAGE_TAG
-          docker images
+  #     - name: build, tag and publish
+  #       env:
+  #         IMAGE_TAG: 1.0.0
+  #         IMAGE_NAME: mi-app
+  #         PROJECT_ID: project-e210b8c2-6fac-442a-9fc
+  #         GCP_REGISTRY: us-east1-docker.pkg.dev
+  #         GCP_REPOSITORY: testtecylab
+  #       run: |
+  #         docker build -t $GCP_REGISTRY/$PROJECT_ID/$GCP_REPOSITORY/$IMAGE_NAME:$IMAGE_TAG .
+  #         docker push $GCP_REGISTRY/$PROJECT_ID/$GCP_REPOSITORY/$IMAGE_NAME:$IMAGE_TAG
+  #         docker images
