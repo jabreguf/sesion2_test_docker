@@ -4,17 +4,38 @@ on:
   workflow_dispatch: {}
 
 jobs:
-  build:
-    name: build generate docker image
+  # build:
+  #   name: build generate docker image
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - name: checkout
+  #       uses: actions/checkout@v5
+
+  #     - name: build dockerfile
+  #       run: docker build -t mi-app:1.0.0 .
+  pushtoazure:
+    name: push registry ACR
     runs-on: ubuntu-latest
     steps:
       - name: checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v4
+      - name: Configure ACR credentials
+        uses: azure/docker-login@v2
+        with:
+          login-server: registrotestprimaryjaf.azurecr.io
+          username: ${{ secrets.ACR_USERNAME }}
+          PASSWORD: ${{ secrets.ACR_PASSWORD }}
 
-      - name: build dockerfile
-        run: docker build -t mi-app:1.0.0 .
-
-  push:
+      - name: build, tag and publish
+        env:
+          IMAGE_TAG: 1.0.0
+          ACR_REPOSITORY: registrotestprimaryjaf
+          ACR_REGISTRY: registrotestprimaryjaf.azurecr.io
+      run: |
+          docker build -t $ACR_REGISTRY/$ACR_REPOSITORY:$IMAGE_TAG .
+          docker push $ACR_REGISTRY/$ACR_REPOSITORY:$IMAGE_TAG
+          docker images
+  pushtogcp:
     name: push Registry
     needs: build
     runs-on: ubuntu-latest
