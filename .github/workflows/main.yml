@@ -4,6 +4,33 @@ on:
   workflow_dispatch: {}
 
 jobs:
+  pushtoaws:
+    name: push registry ECR
+    runs-on: ubuntu-latest
+    steps:
+      - name: checkout
+        uses: actions/checkout@v4
+      - name: Configure oidc
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::989294427331:role/github-action-oidc
+          aws-region: us-east-2
+
+      - name: Login to ecr
+        id: login-ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+
+      - name: build, tag and publish
+        env:
+          IMAGE_TAG: 1.0.0
+          ECR_REPOSITORY: sesion2test
+          ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+        run: |
+          docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG .
+          docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
+          docker images
+
   pushtoazure:
     name: push registry ACR
     runs-on: ubuntu-latest
@@ -58,7 +85,7 @@ jobs:
   #         IMAGE_TAG: 1.0.0
   #         IMAGE_NAME: mi-app
   #         PROJECT_ID: project-e210b8c2-6fac-442a-9fc
-  #         GCP_REGISTRY: us-east1-docker.pkg.dev
+  #         GCP_REGISTRY:   -docker.pkg.dev
   #         GCP_REPOSITORY: testtecylab
   #       run: |
   #         docker build -t $GCP_REGISTRY/$PROJECT_ID/$GCP_REPOSITORY/$IMAGE_NAME:$IMAGE_TAG .
