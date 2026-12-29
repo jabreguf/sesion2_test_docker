@@ -4,7 +4,7 @@ on:
   workflow_dispatch: {}
 
 permissions:
-  id-token: write .
+  id-token: write
   contents: read
 
 jobs:
@@ -14,6 +14,7 @@ jobs:
     steps:
       - name: checkout
         uses: actions/checkout@v4
+        
       - name: Configure oidc
         uses: aws-actions/configure-aws-credentials@v4
         with:
@@ -34,29 +35,66 @@ jobs:
           docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
           docker images
 
-  pushtoazure:
-    name: push registry ACR
-    runs-on: ubuntu-latest
-    steps:
-      - name: checkout
-        uses: actions/checkout@v5
 
-      - name: Configure ACR credentials
-        uses: azure/docker-login@v2
-        with:
-          login-server: registrotestprimaryjaf.azurecr.io
-          username: ${{ secrets.ACR_USERNAME }}
-          password: ${{ secrets.ACR_PASSWORD }}
+# name: Build image dotnet
 
-      - name: build, tag and publish
-        env:
-          IMAGE_TAG: 1.0.0
-          ACR_REPOSITORY: registrotestprimaryjaf
-          ACR_REGISTRY: registrotestprimaryjaf.azurecr.io
-        run: |
-          docker build -t $ACR_REGISTRY/$ACR_REPOSITORY:$IMAGE_TAG .
-          docker push $ACR_REGISTRY/$ACR_REPOSITORY:$IMAGE_TAG
-          docker images
+# on:
+#   workflow_dispatch: {}
+
+# permissions:
+#   id-token: write
+#   contents: read
+
+# jobs:
+#   pushtoaws:
+#     name: push registry ECR
+#     runs-on: ubuntu-latest
+#     steps:
+#       - name: checkout
+#         uses: actions/checkout@v4
+#       - name: Configure oidc
+#         uses: aws-actions/configure-aws-credentials@v4
+#         with:
+#           role-to-assume: arn:aws:iam::989294427331:role/github-action-oidc
+#           aws-region: us-east-2
+
+#       - name: Login to ecr
+#         id: login-ecr
+#         uses: aws-actions/amazon-ecr-login@v2
+
+#       - name: build, tag and publish
+#         env:
+#           IMAGE_TAG: 1.0.0
+#           ECR_REPOSITORY: sesion2test
+#           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+#         run: |
+#           docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG .
+#           docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
+#           docker images
+
+  # pushtoazure:
+  #   name: push registry ACR
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - name: checkout
+  #       uses: actions/checkout@v5
+
+  #     - name: Configure ACR credentials
+  #       uses: azure/docker-login@v2
+  #       with:
+  #         login-server: registrotestprimaryjaf.azurecr.io
+  #         username: ${{ secrets.ACR_USERNAME }}
+  #         password: ${{ secrets.ACR_PASSWORD }}
+
+  #     - name: build, tag and publish
+  #       env:
+  #         IMAGE_TAG: 1.0.0
+  #         ACR_REPOSITORY: registrotestprimaryjaf
+  #         ACR_REGISTRY: registrotestprimaryjaf.azurecr.io
+  #       run: |
+  #         docker build -t $ACR_REGISTRY/$ACR_REPOSITORY:$IMAGE_TAG .
+  #         docker push $ACR_REGISTRY/$ACR_REPOSITORY:$IMAGE_TAG
+  #         docker images
 
 
   # build:
