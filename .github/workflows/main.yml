@@ -1,6 +1,6 @@
 name: Build image dotnet
+
 on:
-  workflow_dispatch: {}
 
 permissions:
   id-token: write
