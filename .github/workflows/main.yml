@@ -2,17 +2,14 @@ name: Build image dotnet
 
 on:
   workflow_dispatch: {}
-
-permissions:
-  id-token: write
-  contents: read
-
-jobs:
+  
+  jobs:
   build:
     name: build generate docker image
     runs-on: ubuntu-latest
     steps:
       - name: checkout
         uses: actions/checkout@v5
+
       - name: build dockerfile
         run: docker build -t mi-app:1.0.0 .
