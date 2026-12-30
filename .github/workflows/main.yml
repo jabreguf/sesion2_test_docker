@@ -8,8 +8,6 @@ permissions:
   contents: read
 
 jobs:
-
-
   build:
     name: build generate docker image
     runs-on: ubuntu-latest
